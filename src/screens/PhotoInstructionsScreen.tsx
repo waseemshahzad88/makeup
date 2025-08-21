@@ -12,14 +12,7 @@ import {
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { launchImageLibrary } from 'react-native-image-picker';
-
-type RootStackParamList = {
-  Home: undefined;
-  Gallery: undefined;
-  Camera: undefined;
-  PhotoInstructions: undefined;
-  VirtualTryOn: { selectedImage: string };
-};
+import { RootStackParamList } from '../types/navigation';
 
 type NavigationPropType = NavigationProp<RootStackParamList>;
 
@@ -76,30 +69,34 @@ const PhotoInstructionsScreen = () => {
 
       {/* Header */}
       <View style={styles.instructionsHeader}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.backArrow}>
-            <Image
-              source={require('../assets/images/icon-img.png')}
-              style={styles.icon}
-            />
-          </Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Image
+            source={require('../assets/images/icon-img.png')}
+            style={styles.backIcon}
+          />
         </TouchableOpacity>
-        <TouchableOpacity>
-          <Text style={{ fontWeight: 600 }}>✕</Text>
+
+        <TouchableOpacity style={styles.closeButton}>
+          <Image
+            source={require('../assets/images/whiteCross.png')}
+            style={styles.closeIcon}
+          />
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.instructionsTitle}>Photo Instructions</Text>
-
-      <ScrollView style={styles.instructionsContent}>
+      <ScrollView contentContainerStyle={styles.instructionsContent}>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>Photo Instructions</Text>
+        </View>
         <View style={styles.instructionItem}>
           <View style={styles.instructionImage}>
-            <Text style={styles.instructionImagePlaceholder}>
-              <Image
-                source={require('../assets/images/image2.png')}
-                style={{ width: 80, height: 90, borderRadius: 4 }}
-              />
-            </Text>
+            <Image
+              source={require('../assets/images/image2.png')}
+              style={{ width: 80, height: 90, borderRadius: 4 }}
+            />
           </View>
           <Text style={styles.instructionText}>
             Use a photo that is of the face straight on.
@@ -108,12 +105,10 @@ const PhotoInstructionsScreen = () => {
 
         <View style={styles.instructionItem}>
           <View style={styles.instructionImage}>
-            <Text style={styles.instructionImagePlaceholder}>
-              <Image
-                source={require('../assets/images/image3.png')}
-                style={{ width: 80, height: 90, borderRadius: 4 }}
-              />
-            </Text>
+            <Image
+              source={require('../assets/images/image3.png')}
+              style={{ width: 80, height: 90, borderRadius: 4 }}
+            />
           </View>
           <Text style={styles.instructionText}>
             Make sure nothing is obstructing the face.
@@ -122,28 +117,16 @@ const PhotoInstructionsScreen = () => {
 
         <View style={styles.withoutborder}>
           <View style={styles.instructionImage}>
-            <Text style={styles.instructionImagePlaceholder}>
-              <Image
-                source={require('../assets/images/image4.png')}
-                style={{ width: 80, height: 90, borderRadius: 4 }}
-              />
-            </Text>
+            <Image
+              source={require('../assets/images/image4.png')}
+              style={{ width: 80, height: 90, borderRadius: 4 }}
+            />
           </View>
           <Text style={styles.instructionText}>
             Make sure that the lighting is not too dim or too bright.
           </Text>
         </View>
       </ScrollView>
-
-      {/* Selected Image Preview */}
-      {/* {selectedImage && (
-        <View style={styles.selectedImageContainer}>
-          <Image source={{ uri: selectedImage }} style={styles.selectedImage} />
-          <Text style={styles.selectedImageText}>
-            Photo selected successfully!
-          </Text>
-        </View>
-      )} */}
 
       <TouchableOpacity
         style={[
@@ -162,13 +145,8 @@ const PhotoInstructionsScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  icon: {
-    width: 10,
-    height: 10,
-    flex: 1,
-    paddingVertical: 8,
-  },
   instructionsContainer: {
+    flex: 1,
     backgroundColor: '#fff',
   },
   instructionsHeader: {
@@ -176,36 +154,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + 10 : 54,
-    // paddingBottom: 20,
-    // marginVertical: 20,
-  },
-  backArrow: {
-    fontSize: 24,
-    color: '#000',
-  },
-  instructionsLogoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  instructionsLipstickIcon: {
-    fontSize: 24,
-    marginRight: 8,
-  },
-  instructionsAppName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000',
-  },
-  instructionsTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
-    textAlign: 'center',
-    marginBottom: 30,
+    paddingVertical: 15,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
   },
   instructionsContent: {
-    flex: 0,
+    flexGrow: 1,
     paddingHorizontal: 20,
   },
   instructionItem: {
@@ -213,8 +168,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 30,
     paddingBottom: 25,
-    borderBottomWidth: 1.0,
-    borderBottomColor: '#000000',
+    borderBottomWidth: 1,
+    borderBottomColor: '#666666',
   },
   withoutborder: {
     flexDirection: 'row',
@@ -233,9 +188,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 20,
   },
-  instructionImagePlaceholder: {
-    fontSize: 40,
-  },
   instructionText: {
     fontSize: 16,
     color: '#000',
@@ -246,16 +198,16 @@ const styles = StyleSheet.create({
   },
   uploadPhotoButton: {
     backgroundColor: '#000',
-    paddingVertical: 10,
+    paddingVertical: 13,
     marginHorizontal: 20,
-    marginBottom: 20,
-    borderRadius: 25,
+    marginBottom: 30,
+    borderRadius: 50,
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 20,
   },
   uploadPhotoButtonText: {
     color: '#fff',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
   uploadPhotoButtonDisabled: {
@@ -281,6 +233,36 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#000',
     textAlign: 'center',
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backIcon: {
+    width: 18,
+    height: 18,
+    resizeMode: 'contain',
+  },
+  backButtonText: {
+    fontSize: 15,
+    color: '#495057',
+    fontWeight: '500',
+  },
+  headerCenter: {
+    alignItems: 'center',
+    marginVertical: 20,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#212529',
+    letterSpacing: 0.5,
+  },
+  closeButton: {},
+  closeIcon: {
+    width: 18,
+    height: 18,
+    tintColor: '#000000',
   },
 });
 

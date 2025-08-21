@@ -11,12 +11,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@react-navigation/native';
-
-type RootStackParamList = {
-  Home: undefined;
-  Gallery: undefined;
-  Camera: undefined;
-};
+import { RootStackParamList } from '../types/navigation';
 
 type NavigationPropType = NavigationProp<RootStackParamList>;
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -15,17 +15,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Modal from 'react-native-modal';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  launchCamera,
+  launchImageLibrary,
+  ImagePickerResponse,
+  Asset,
+} from 'react-native-image-picker';
+import { RootStackParamList } from '../types/navigation';
 
 const { height } = Dimensions.get('window');
 
-type RootStackParamList = {
-  Home: undefined;
-  Gallery: undefined;
-  Camera: undefined;
-  PhotoInstructions: undefined;
-  VirtualTryOn: { selectedImage: string };
-};
+// ... existing code ...
 
 type NavigationPropType = NavigationProp<RootStackParamList>;
 
@@ -35,10 +35,44 @@ const HomeScreen = () => {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [checkbox1, setCheckbox1] = useState(false);
   const [checkbox2, setCheckbox2] = useState(false);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+
+  // Request camera permissions
+  const requestCameraPermission = async () => {
+    if (Platform.OS === 'android') {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          {
+            title: 'Camera Permission',
+            message: 'This app needs access to your camera to take photos.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    } else {
+      // iOS permissions are handled by react-native-image-picker
+      return true;
+    }
+  };
 
   // Handle selfie mode
   const handleSelfieMode = async () => {
-    navigation.navigate('Camera');
+    const hasPermission = await requestCameraPermission();
+    if (hasPermission) {
+      setShowCameraModal(true);
+    } else {
+      Alert.alert(
+        'Permission Denied',
+        'Camera permission is required to use this feature.',
+      );
+    }
   };
 
   // Handle upload photo
@@ -52,15 +86,24 @@ const HomeScreen = () => {
       quality: 0.8 as const,
       includeBase64: false,
       saveToPhotos: false,
+      cameraType: 'front' as const, // Use front camera for selfie mode
     };
 
     try {
-      const result = await launchCamera(options);
+      const result: ImagePickerResponse = await launchCamera(options);
       if (result.assets && result.assets[0]) {
-        console.log('Camera result:', result.assets[0]);
-        setShowCameraModal(false);
-        // Here you can handle the captured image
-        Alert.alert('Success', 'Photo captured successfully!');
+        const asset: Asset = result.assets[0];
+        console.log('Camera result:', asset);
+
+        if (asset.uri) {
+          setCapturedImage(asset.uri);
+          setShowCameraModal(false);
+
+          // Navigate to Virtual Try-On with the captured image
+          navigation.navigate('VirtualTryOn', { selectedImage: asset.uri });
+        }
+      } else if (result.didCancel) {
+        console.log('User cancelled camera');
       }
     } catch (error) {
       console.error('Camera error:', error);
@@ -77,12 +120,20 @@ const HomeScreen = () => {
     };
 
     try {
-      const result = await launchImageLibrary(options);
+      const result: ImagePickerResponse = await launchImageLibrary(options);
       if (result.assets && result.assets[0]) {
-        console.log('Gallery result:', result.assets[0]);
-        setShowCameraModal(false);
-        // Here you can handle the selected image
-        Alert.alert('Success', 'Photo selected successfully!');
+        const asset: Asset = result.assets[0];
+        console.log('Gallery result:', asset);
+
+        if (asset.uri) {
+          setCapturedImage(asset.uri);
+          setShowCameraModal(false);
+
+          // Navigate to Virtual Try-On with the selected image
+          navigation.navigate('VirtualTryOn', { selectedImage: asset.uri });
+        }
+      } else if (result.didCancel) {
+        console.log('User cancelled gallery pick');
       }
     } catch (error) {
       console.error('Gallery error:', error);
@@ -142,6 +193,7 @@ const HomeScreen = () => {
             </View>
           </View>
         </ImageBackground>
+
         {/* Camera/Gallery Modal */}
         <Modal
           isVisible={showCameraModal}
@@ -165,7 +217,7 @@ const HomeScreen = () => {
                   onPress={handleGalleryPick}
                 >
                   <View style={styles.galleryIcon}>
-                    <Text style={styles.galleryIconText}>🏔</Text>
+                    <Text style={styles.galleryIconText}>🖼️</Text>
                   </View>
                   <Text style={styles.cameraOptionText}>Gallery</Text>
                 </TouchableOpacity>
@@ -191,6 +243,7 @@ const HomeScreen = () => {
           </SafeAreaView>
         </Modal>
       </View>
+
       {/* Privacy Modal */}
       <Modal
         isVisible={showPrivacyModal}
